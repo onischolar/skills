@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 软件问题与功能建议 / App issues and ideas
+    url: https://github.com/onischolar/onischolar/issues/new/choose
+    about: OniScholar 桌面版的问题请在主仓库反馈 · Report app issues in the main repository
+  - name: 交流讨论 / Discussions
+    url: https://github.com/onischolar/onischolar/discussions
+    about: 提问、分享与想法 · Questions, ideas and show-and-tell
+  - name: 使用帮助 / Help
+    url: https://onischolar.com/zh/desktop/help
+    about: 常见问题与使用说明 · Guides and answers

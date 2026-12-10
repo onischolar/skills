@@ -1,0 +1,15 @@
+name: Skill 建议 / Skill idea
+description: 希望智能体能做的事、新的工作流 · Something you'd like agents to do
+labels: [skill, enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: 想让智能体做什么 / What should agents do
+      description: 举一个你会对智能体说的例子 · An example of what you would ask your agent
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: 现在的做法 / How you do it today

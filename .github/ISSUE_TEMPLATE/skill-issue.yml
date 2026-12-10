@@ -1,0 +1,34 @@
+name: Skill 问题 / Skill issue
+description: 智能体按 Skill 操作时出错或结果不对 · An agent went wrong while following the Skill
+labels: [skill, bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请勿贴出连接令牌、账号信息或未公开的论文内容。
+        Please do not post connection tokens, account details or unpublished text.
+  - type: input
+    id: agent
+    attributes:
+      label: 智能体 / Agent
+      placeholder: Codex、Claude Code、WorkBuddy…
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么 / What happened
+      description: 你让智能体做什么，它实际做了什么 · What you asked for and what the agent did
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: 命令输出 / Command output
+      description: 相关的 oni 命令及输出 · The oni commands involved and their output
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: OniScholar 版本 / Version
+      description: 设置 → 关于，或 oni version · Settings → About, or oni version
