@@ -12,7 +12,6 @@ Use the app's launcher ([setup.md](setup.md#locate-oni)). If that path does not 
 
 1. Ask the user to quit and reopen OniScholar Desktop, wait a few seconds, run `oni status --json`.
 2. If `ONI_URL`, `ONI_TOKEN` or `ONI_CONFIG` are set in your environment, they override `agent.json` and may be stale. Run without them.
-3. If it still fails, the user can copy the server address and token from **Settings → Developer** in Desktop and set `ONI_URL` and `ONI_TOKEN` in the environment themselves; `oni` reads them from there and the token stays with the user.
 
 ### `Incompatible OniScholar API version`
 
@@ -30,7 +29,7 @@ Try synonyms, the other language (English or Chinese), an author surname, a year
 
 ### A phrase from the paper's body is not found
 
-`search` does not index PDF text. Read candidates with `oni papers text <id>` (or `.oni/fulltext/`) and look for the phrase there.
+`search` does not index PDF text. Read candidates with `oni papers text <id>` and look for the phrase there.
 
 ### `papers text` gives less than the whole PDF
 

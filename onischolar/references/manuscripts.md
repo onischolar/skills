@@ -18,7 +18,7 @@ oni typeset m_3f9a0c1d2e4b5a67 --out "/absolute/path/review.pdf" --json
 
 Address a manuscript by its id (best), or by its path inside `Manuscripts/` exactly as `list` shows it in `fileName` (`Thesis/Ch1.md`; a leading `Manuscripts/` also works). A bare file name works when only one manuscript has it; when several subfolders share it, the command returns `AMBIGUOUS` with `details.candidates[]` (`id`, `fileName`). Show the candidates to the user and run again with the chosen id.
 
-Without file access, use the CLI: `oni manuscripts create <title> [--style ID] [--lang LOCALE] [--template ID]`, then `oni manuscripts read <id>` (returns `markdown` and `mtimeMs`) and `oni manuscripts write <id> --base-mtime <mtimeMs> --file <edited.md>`. Pass the `mtimeMs` from the read you edited; edits made since are merged, and an unmergeable change returns `CONFLICT` (read again and reapply). A write returns the new `mtimeMs`, plus `mergedMarkdown` and `conflicts` when it merged.
+Without file access, use the CLI: `oni manuscripts create <title> [--style ID] [--lang LOCALE] [--template ID]`, then `oni manuscripts read <id>` (returns `markdown` and `contentHash`) and `oni manuscripts write <id> --base-hash <contentHash> --file <edited.md>`. Pass the `contentHash` from the read you edited; edits made since are merged, and an unmergeable change returns `CONFLICT` (read again and reapply). A write returns the new `contentHash`, plus `mergedMarkdown` and `conflicts` when it merged.
 
 Rename or delete a manuscript when the user asks. A manuscript deleted in Desktop, or deleted while Desktop is running, goes to the library trash with its subfolder, and `oni trash restore` puts it back in that subfolder.
 

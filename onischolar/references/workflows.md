@@ -67,14 +67,14 @@ oni papers text <id> --max-pages 20 --json
 ```
 
 1. Read the paper file first. The user's notes and highlights show what they care about, and a highlight's page is valid page evidence.
-2. Start long papers with `--max-pages 20` to find the methods and results, then raise the limit if needed. If `.oni/fulltext/` already holds the paper's text (`## Page N` headings), you may read that file instead.
+2. Start long papers with `--max-pages 20` to find the methods and results, then raise the limit if needed.
 3. When there is no PDF (`hasPdf: false`, `NO_PDF`), or the PDF has no text layer, label that paper's findings abstract-only or metadata-only. A partial last page, a busy extractor and an unreadable file each need a different step: [troubleshooting.md](troubleshooting.md#papers-text-gives-less-than-the-whole-pdf).
 
 For each important claim record: the claim in your own words, paper id and identifier, page or `page n/a` label, a short quote or faithful paraphrase, design and sample, limitations or contrary results, confidence, and evidence type (full text, abstract only, inference). Keep quotes short.
 
 ### 1.5 Write evidence back to the library
 
-Find the file with `oni papers path <id>` and follow `AGENTS.md` for the format. Append to the body; keep the user's text, quotes and highlight blocks as they are. If a section for the same question exists, add to it. A suggested block:
+Find the file with `oni papers path <id>`. Append to the body; keep the user's text, quotes and highlight blocks as they are. If a section for the same question exists, add to it. A suggested block:
 
 ```markdown
 ## Research evidence: <research question>
@@ -87,7 +87,7 @@ Find the file with `oni papers path <id>` and follow `AGENTS.md` for the format.
 - Provenance: OniScholar item `<id>`; <DOI/arXiv/PMID/ISBN>; full text | abstract only
 ```
 
-To mark a new passage as a highlight, use the highlight block format in `AGENTS.md`. Add topic tags by appending to the `tags:` list in the frontmatter, or with `oni tags add <id> <tag>...`.
+Add topic tags by appending to the `tags:` list in the frontmatter, or with `oni tags add <id> <tag>...`.
 
 ### 1.6 Synthesize and report
 
@@ -111,4 +111,4 @@ When the user asks to tidy or group papers on a topic:
 4. Find and merge duplicates: `oni papers duplicates`, then `oni papers merge <keep-id> <other-id>...` for groups the user confirms or that share a DOI. Keep the record with the most complete metadata.
 5. Report how many papers you checked, which tags you added, what you merged, and which papers you were unsure about.
 
-Collections are listed in a paper's `collections:` frontmatter field; edit them as `AGENTS.md` describes when the user asks for collections rather than tags.
+Collections are listed in a paper's `collections:` frontmatter field.

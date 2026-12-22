@@ -28,7 +28,7 @@ Failure:
 - `error`: stable code; branch on it (section 7).
 - `message`: Desktop's explanation (a compiler error, for example), or `OniScholar request failed (<status> <reason>)`. The token is replaced with `<redacted>`.
 - `status`: HTTP status; absent for connection-level and CLI errors.
-- `details`: present only with structured data: `diagnostics`, `warnings`, `missingFonts` (typeset), `mtimeMs` (manuscript `CONFLICT`, when Desktop sends it), `candidates` (`AMBIGUOUS`: `[{ id, fileName }]`).
+- `details`: present only with structured data: `diagnostics`, `warnings`, `missingFonts` (typeset), `contentHash` (manuscript `CONFLICT`, when Desktop sends it), `candidates` (`AMBIGUOUS`: `[{ id, fileName }]`).
 
 ### Exit codes
 
@@ -121,7 +121,7 @@ Data: `journal`, `issn`, `impact` (impact factor data), `rankings` (`casDivision
 
 ## 4. Library files
 
-The library folder layout is described in SKILL.md and, authoritatively, in `AGENTS.md` at the library root. Editing files directly is usually simplest; these commands do the same through Desktop.
+The library folder layout is described in SKILL.md. Editing files directly is usually simplest; these commands do the same through Desktop.
 
 ### `oni library path`
 
@@ -149,7 +149,7 @@ While Desktop is running it saves a file's previous text before a change replace
 
 ### `oni add <identifier>...`, `oni add --stdin`
 
-Imports by DOI, arXiv id, PMID or ISBN (ADS bibcodes also resolve). Give identifiers as arguments, one per line on stdin, or both; at most 10,000 bytes in total (`oni` checks this before sending: `CLI_ERROR`). Desktop resolves them against public sources; no sign-in needed. Strip `https://doi.org/` if a DOI fails; arXiv ids work as `arXiv:1706.03762` or `1706.03762`.
+Imports by DOI, arXiv id, PMID or ISBN (ADS bibcodes also resolve). Give identifiers as arguments, one per line on stdin, or both. The complete JSON request must fit in 25 MiB. Desktop resolves them against public sources; no sign-in needed. Strip `https://doi.org/` if a DOI fails; arXiv ids work as `arXiv:1706.03762` or `1706.03762`.
 
 ```bash
 oni add 10.1038/nature14539 arXiv:1706.03762 --json
@@ -170,16 +170,16 @@ A `created` DOI starts with the DOI as its title while Desktop fills in the reco
 
 | Format | Extensions | Max size |
 | --- | --- | --- |
-| PDF | `.pdf` | 100 MB |
-| BibTeX | `.bib` | 2 MB |
-| RIS | `.ris` | 2 MB |
-| Refer / EndNote | `.refer`, `.enw` | 2 MB |
-| Zotero RDF | `.rdf`, `.xml` | 2 MB |
+| PDF | `.pdf` | 100 MiB |
+| BibTeX | `.bib` | 25 MiB JSON request |
+| RIS | `.ris` | 25 MiB JSON request |
+| Refer / EndNote | `.refer`, `.enw` | 25 MiB JSON request |
+| Zotero RDF | `.rdf`, `.xml` | 25 MiB JSON request |
 
-`--source-url` records where the file came from. `oni` checks the size before sending (`CLI_ERROR` when over); Desktop then reads the file (HTTP 413 when its own limit is reached).
+`--source-url` records where the file came from. For reference files, the limit includes JSON escaping and the source URL. `oni` checks the size before sending and returns `CLI_ERROR` if the request is too large.
 
 - **PDF.** Data: `item` (`id`, `csl`), `duplicate`, and when `duplicate` is `true`, `duplicateKey` (for example `doi:10.1038/nature14539`) and `pdfSkipped` (`true` when the existing paper already had a PDF, so this file was not attached). Desktop reads the metadata from the PDF ([account-and-limits.md](account-and-limits.md#what-the-account-adds)); when it cannot, the PDF is still saved with the file name as title. Check the result with `oni papers get`. Error: `PDF_IMPORT_FAILED` (413 when too large).
-- **Reference files.** Data: `created`, `skipped`, `items[]`, `results[]` (`index`, `status: created|duplicate`, `itemId`, `duplicateKey`). At most 500 records per file. Errors: `REFERENCE_PARSE_FAILED` (no usable records), `REFERENCE_BATCH_TOO_LARGE`, `REFERENCE_IMPORT_FAILED`.
+- **Reference files.** Data: `created`, `skipped`, `items[]`, `results[]` (`index`, `status: created|duplicate|failed`, `itemId`, `duplicateKey`, `error`). Errors: `REFERENCE_PARSE_FAILED` (no usable records), `REFERENCE_IMPORT_FAILED`.
 
 ### `oni tags add <id> <tag>...`, `oni tags set <id> [tag]...`
 
@@ -191,7 +191,7 @@ Looks for an open-access PDF and attaches it. A paper whose linked PDF file is g
 
 ### `oni pdf markdown <id> [--out PATH]`
 
-Converts the paper's PDF to Markdown with the conversion service the user set in Desktop's **Settings → PDF → Markdown**; the first conversion sends the whole PDF (up to 50 MiB) to that service, and later runs for the same file come from Desktop's cache (`cached: true`). Without `--out`, data: `item`, `markdown`, `cached`. With `--out`, Desktop writes the Markdown there and its images to `<name>.assets/` beside it; data: `item`, `path`, `cached`. Errors: `NO_PDF`, `NOT_CONFIGURED` (no service set: ask the user to set one, or use `papers text`), `TOO_LARGE`, `NOT_PDF`, `NOT_FOUND`. For page-level evidence use `papers text`, whose `--- Page N ---` markers give the pages.
+Extracts PDF text locally, grouped by page. The result includes `item` and `cached: false`. Without `--out`, read `markdown` from the result. With `--out`, Desktop writes the file and returns `path`.
 
 ### `oni papers duplicates`, `oni papers merge <keep-id> <other-id>...`
 
@@ -203,7 +203,7 @@ Writes the whole library, or the listed papers, to a file. `--format`: `bibtex` 
 
 ### `oni templates list`, `oni templates install <template-id>`
 
-`list` returns `data.templates[]` (`id`, `installed`, `name`), installed and available, and `data.remoteConfigured` (whether an online catalog is set up). The four built-in templates are always installed. `install` downloads a template from the catalog into the library's `Templates/` (data: `id`, `alreadyInstalled`). Errors: `INVALID_TEMPLATE_ID`, `TEMPLATE_NOT_FOUND` (not in the catalog), `TEMPLATE_NOT_INSTALLABLE` (listed without a package to download).
+`list` returns `data.templates[]` (`id`, `installed`, `name`), installed and available, and `data.remoteConfigured` (whether an online catalog is set up). The six built-in templates are always installed. `install` downloads a template from the catalog into the library's `Templates/` (data: `id`, `alreadyInstalled`). Errors: `INVALID_TEMPLATE_ID`, `TEMPLATE_NOT_FOUND` (not in the catalog), `TEMPLATE_NOT_INSTALLABLE` (listed without a package to download).
 
 ## 6. Cite and write
 
@@ -227,8 +227,8 @@ Data for `citation`: `citation`, `styleClass` (`in-text`, `note` or `unknown`), 
 | --- | --- | --- |
 | `oni manuscripts list` | `--limit` 1–100 (default 50), `--offset` | `data.manuscripts[]`, `count`, `total` |
 | `oni manuscripts create <title>` | `--style`, `--lang`, `--template` | `data.manuscript` |
-| `oni manuscripts read <manuscript-id>` | | `data.markdown`, `data.mtimeMs` |
-| `oni manuscripts write <manuscript-id>` | `--base-mtime N` plus one of `--file`, `--stdin`, `--text` | at most 8 MB |
+| `oni manuscripts read <manuscript-id>` | | `data.markdown`, `data.contentHash` |
+| `oni manuscripts write <manuscript-id>` | `--base-hash HASH` plus one of `--file`, `--stdin`, `--text` | within the loopback JSON transport budget |
 | `oni manuscripts check <manuscript>` | | exits 1 on error-severity problems |
 | `oni typeset <manuscript>` | `--out PATH` (`-o`), `--template ID` | writes a PDF |
 
@@ -246,7 +246,7 @@ Fields, problem kinds and the typeset result: [manuscripts.md](manuscripts.md).
 | --- | --- | --- |
 | `ONI_UNREACHABLE` | – | Desktop is not running. Ask the user to open it, then retry once. |
 | `ONI_TOKEN_MISSING` | – | No `agent.json`. Ask the user to restart Desktop. |
-| `UNAUTHORIZED` | 401 | Token rejected (usually reset in Desktop). Ask the user to restart Desktop; clear stale `ONI_URL`/`ONI_TOKEN`. |
+| `UNAUTHORIZED` | 401 | Token rejected. Ask the user to restart Desktop; clear stale `ONI_URL`/`ONI_TOKEN`. |
 | `ONI_TIMEOUT` | – | No answer in time. Before retrying a write, check with a read whether it took effect. |
 | `ONI_ABORTED` | – | Cancelled before Desktop answered. |
 | `ONI_RESPONSE_TOO_LARGE` | – | Lower `--limit`, `--max-pages` or `--max-chars`. |
@@ -273,7 +273,6 @@ Fields, problem kinds and the typeset result: [manuscripts.md](manuscripts.md).
 | `NOT_FOUND` from `history read` or `history restore` | No saved version with that id, for a paper or a manuscript alike. Run `oni history list <file>` and use a listed `versionId`. |
 | `NOT_IN_TRASH`, `NAME_TAKEN` | `trash restore` target is wrong, or a manuscript with that name exists. |
 | `MISSING_QUERY`, `MISSING_TAGS`, `MISSING_BASE_MTIME`, `MISSING_OUT`, `UNKNOWN_FORMAT`, `INVALID_TEMPLATE_ID` | A required parameter is missing or invalid (mostly from `oni call`). Check `oni tools`. |
-| `NOT_CONFIGURED`, `TOO_LARGE`, `NOT_PDF` | `pdf markdown`: no conversion service is set, the PDF is over 50 MiB, or the file is not a PDF. Use `papers text` for the text. |
 | `TEMPLATE_NOT_FOUND`, `TEMPLATE_NOT_INSTALLABLE` | `templates install`: the id is not in the catalog, or has no package. Check `oni templates list`. |
 
 ### Import and citations
@@ -282,10 +281,9 @@ Fields, problem kinds and the typeset result: [manuscripts.md](manuscripts.md).
 | --- | --- | --- |
 | `NO_IDENTIFIERS`, `EMPTY` | 422 | Nothing recognizable in the `add` input. Find DOIs first. |
 | `IDENTIFIER_IMPORT_FAILED` | 400, 500 | The `add` request failed as a whole. Retry once with a smaller batch. |
-| `PDF_IMPORT_FAILED` | 400, 413, 500 | 413: over 100 MB. Otherwise check that the file is a readable PDF. |
+| `PDF_IMPORT_FAILED` | 400, 413, 500 | For HTTP 413, use a PDF up to 100 MiB. Otherwise check that the PDF is readable. |
 | `REFERENCE_PARSE_FAILED` | 422 | No records with a title or DOI. Check that the extension matches the content and the file is UTF-8. |
-| `REFERENCE_BATCH_TOO_LARGE` | 413 | Over 500 records. Split the file. |
-| `REFERENCE_IMPORT_FAILED` | 400, 413, 500 | 413: over 2 MB. Otherwise check format and encoding. |
+| `REFERENCE_IMPORT_FAILED` | 400, 413, 500 | For HTTP 413, split the file to fit the 25 MiB JSON request limit. Otherwise check format and encoding. |
 | `NO_ITEMS` | 404 | None of the ids exist. |
 | `CSL_RENDER_FAILED` | 500 | Use a built-in style id, or retry when online. |
 
@@ -293,7 +291,7 @@ Fields, problem kinds and the typeset result: [manuscripts.md](manuscripts.md).
 
 | Code | HTTP | Action |
 | --- | --- | --- |
-| `CONFLICT` | 422 | The file changed in a way that could not be merged. Read it again, reapply the edit, and write with the `mtimeMs` from that read (`details.mtimeMs` carries it when present). |
+| `CONFLICT` | 422 | The file changed in a way that could not be merged. Read it again, reapply the edit, and write with the `contentHash` from that read (`details.contentHash` carries it when present). |
 | `INVALID_ID` | 422, 400 | Not a full manuscript id (`m_` plus hex). |
 | `NOT_FOUND` | 404 | No manuscript has that id, path or file name. Take one from `oni manuscripts list`. |
 | `AMBIGUOUS` | 409 | Several manuscripts share that file name; `details.candidates` lists them. Pass the chosen id. |

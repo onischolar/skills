@@ -30,5 +30,4 @@ The local service has no rate limit and charges nothing, so pace yourself:
 
 - The local service listens on loopback only, and both `oni` and the service refuse other addresses.
 - The connection token lives in `agent.json`, readable only by the user, and is removed when Desktop quits. It grants full access to the local API. `oni` reads it on its own, so the token stays inside `oni`.
-- The user can view the server address and token, and reset the token, in Desktop's **Settings → Developer**. After a reset, Word and WPS are reconfigured automatically, browser extensions must reconnect, and you only need to run `oni status` again.
 - `papers text` returns text, never file paths, and reads only PDFs that belong to the library.
