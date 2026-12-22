@@ -64,4 +64,12 @@ oni setup codex --target <智能體的 Skill 目錄>/onischolar   # 其他智能
 
 對官方 onischolar Skill 的建議，請提交 [Issue](https://github.com/onischolar/onischolar/issues/new/choose) 或 Pull Request。
 
+## 引用
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25514872.svg)](https://doi.org/10.5281/zenodo.25514872)
+
+在論文或報告中引用 onischolar Skill：
+
+> OniScholar. (2026). *OniScholar Skill: reference management, rebuilt for AI agents* [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25514872
+
 採用 MIT 授權條款。

@@ -64,4 +64,12 @@ Share a Skill of your own, such as "turn this week's new papers into a reading l
 
 Suggestions for the official Skill are welcome as an [issue](https://github.com/onischolar/onischolar/issues/new/choose) or pull request.
 
+## Cite
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25514872.svg)](https://doi.org/10.5281/zenodo.25514872)
+
+To cite the onischolar Skill in a paper or report:
+
+> OniScholar. (2026). *OniScholar Skill: reference management, rebuilt for AI agents* [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25514872
+
 Licensed under MIT.

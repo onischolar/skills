@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use the onischolar Skill, please cite it as below."
+type: software
+title: "OniScholar Skill: reference management, rebuilt for AI agents"
+authors:
+  - name: "OniScholar"
+date-released: 2026-12-22
+doi: 10.5281/zenodo.25514872
+license: MIT
+url: "https://onischolar.com"
+repository-code: "https://github.com/onischolar/skills"
