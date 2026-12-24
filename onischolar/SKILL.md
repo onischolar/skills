@@ -23,7 +23,8 @@ OniScholar keeps the papers, PDFs, notes, highlights and citation styles; you pl
 | Path | Contents |
 | --- | --- |
 | `Papers/*.md` | One file per reference: YAML metadata (`oni-id`, `title`, `authors`, `doi`, `tags`, `pdf` …), notes and highlight blocks in the body. |
-| `PDFs/` | Attachments, named in a paper's `pdf:` field. |
+| `PDFs/` | Main text PDFs referenced by `pdf:`. |
+| `Attachments/` | Additional files referenced by `attachments:`. |
 | `Manuscripts/**/*.md` | Manuscripts, also in subfolders. |
 | `Styles/*.csl`, `Templates/<id>/` | Custom citation styles and typeset templates. |
 | `.oni/` | App data, history and trash. |
@@ -61,3 +62,9 @@ While Desktop is running it saves a file's previous text before each change repl
 | Installing Desktop, locating `oni`, the connection, installing this Skill | [references/setup.md](references/setup.md) |
 | A symptom without a clear error code | [references/troubleshooting.md](references/troubleshooting.md) |
 | What the account adds, credits, security model | [references/account-and-limits.md](references/account-and-limits.md) |
+
+## Reading papers with multiple files
+
+Use `oni papers get <id> --json` to list `files` in reading order. Each entry gives a library-relative path, name and byte size. When present, the main text comes first and is the only file described by `hasPdf`, `pdfPath` and the Markdown `pdf:` field. The `attachments:` list references other files under `Attachments/`, including spreadsheets and supplementary PDFs.
+
+Pass the exact path to `oni papers text <id> --file "Attachments/Study/SI.pdf"` or `oni pdf markdown <id> --file "Attachments/Study/SI.pdf"`. Keep the same file when resuming a cursor. In `oni papers annotations`, `file` identifies the PDF for that highlight. An omitted file refers to the main text. Cite page numbers within their own file.

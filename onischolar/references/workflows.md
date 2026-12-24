@@ -68,7 +68,7 @@ oni papers text <id> --max-pages 20 --json
 
 1. Read the paper file first. The user's notes and highlights show what they care about, and a highlight's page is valid page evidence.
 2. Start long papers with `--max-pages 20` to find the methods and results, then raise the limit if needed.
-3. When there is no PDF (`hasPdf: false`, `NO_PDF`), or the PDF has no text layer, label that paper's findings abstract-only or metadata-only. A partial last page, a busy extractor and an unreadable file each need a different step: [troubleshooting.md](troubleshooting.md#papers-text-gives-less-than-the-whole-pdf).
+3. Check `papers get` for supplementary PDFs even when `hasPdf` is false. Use `papers text <id> --file "<path>"` and record each file name with its page numbers. When there is no readable PDF, label the findings abstract-only or metadata-only. A partial last page, a busy extractor and an unreadable file each need a different step: [troubleshooting.md](troubleshooting.md#papers-text-gives-less-than-the-whole-pdf).
 
 For each important claim record: the claim in your own words, paper id and identifier, page or `page n/a` label, a short quote or faithful paraphrase, design and sample, limitations or contrary results, confidence, and evidence type (full text, abstract only, inference). Keep quotes short.
 

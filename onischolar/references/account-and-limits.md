@@ -10,12 +10,12 @@ The OniScholar account (shared with onischolar.com: same membership and credits)
 
 | Desktop feature | Effect on the agent | Cost |
 | --- | --- | --- |
-| Reading metadata from an imported PDF (`oni import <file.pdf>`) | When the user is signed in and Desktop's AI setting uses the account, Desktop reads the PDF's citation details in the cloud first. If that fails or credits run out, it falls back to local recognition (or the user's own AI key, if set) and the import still completes. | 10 credits per PDF read; nothing is charged when the read fails. |
+| Reading metadata from an imported PDF (`oni import <file.pdf>`) | Desktop reads the title, authors and journal with the account, or with the user's own AI key, whichever its AI setting puts first; the other one steps in when the first cannot answer. With neither, the PDF is saved with the title printed on its first page or its file name, and the DOI printed there. A PDF imported offline is read by itself once the computer is back online. | 10 credits per PDF read; nothing is charged when the read fails. |
 | Parsing a free-text reference in Desktop's add dialog | Not available from the CLI. Find the DOI and use `oni add`. | Free; needs sign-in. |
 | Journal divisions and rankings (`oni papers journal`) | Rankings Desktop fetched before are answered signed out. For a journal not looked up yet, signed out, the answer is `rankings: null` with `rankingsNeedSignIn: true`; ask the user to sign in and run it again. | Free with an account. |
 | Cloud sync | Managed in Desktop's settings. | By membership plan. |
 
-When credits run out during a PDF import, Desktop notifies the user and the import completes with local recognition. Report it and carry on.
+When credits run out during a PDF import, Desktop notifies the user and the PDF is saved all the same. Complete its record from the DOI ([troubleshooting.md](troubleshooting.md#wrong-or-incomplete-metadata-after-a-pdf-import)), report it and carry on.
 
 ## Pacing
 

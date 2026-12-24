@@ -27,17 +27,13 @@ The local service accepts loopback connections only. Work on the library files i
 
 Try synonyms, the other language (English or Chinese), an author surname, a year, and `oni papers list --query`. If the library truly lacks the work, discover and import it.
 
-### A phrase from the paper's body is not found
-
-`search` does not index PDF text. Read candidates with `oni papers text <id>` and look for the phrase there.
-
 ### `papers text` gives less than the whole PDF
 
 Three cases, told apart by the response:
 
 | Response | What it is | Next step |
 | --- | --- | --- |
-| `truncated: true` | A limit was reached. With `truncatedReason: "MAX_CHARS"` the last page in `extractedPages` may end mid-page. | Raise `--max-pages` or `--max-chars`, or state which pages were read and cite the last one only for text you saw. |
+| `truncated: true` | A limit was reached. With `truncatedReason: "MAX_CHARS"` the last page in `extractedPages` may end mid-page. | Go on with `--cursor <nextCursor>` until it is gone, or state which pages were read and cite the last one only for text you saw. |
 | `ok: true`, but pages hold only `--- Page N ---` markers or a few characters | The PDF has no text layer (usually a scan). | Label evidence abstract-only; the user can read it in Desktop's reader. |
 | `PDF_EXTRACT_FAILED` with `message: "PDF extraction queue is full"` | Desktop is busy reading other PDFs. | Wait a few seconds and run the same command again. |
 | `PDF_EXTRACT_FAILED` with any other message | The file could not be parsed (damaged or encrypted). | Label evidence abstract-only and tell the user which paper. |
@@ -48,7 +44,7 @@ Three cases, told apart by the response:
 
 1. Look at the result: `oni papers get <id> --json`.
 2. If you can find the paper's DOI, fix the paper's frontmatter directly (`doi`, `title`, `authors`, `year` ...), or `oni add <DOI>` to create a complete record and then `oni papers merge <new-id> <old-id>` to move the PDF, notes and highlights onto it.
-3. For better automatic recognition, the user can sign in to an OniScholar account in Desktop ([account-and-limits.md](account-and-limits.md#what-the-account-adds)).
+3. To have Desktop read the details of every PDF, the user signs in to an OniScholar account or adds an AI key in its settings ([account-and-limits.md](account-and-limits.md#what-the-account-adds)).
 
 ### An identifier in `add` fails
 

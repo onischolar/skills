@@ -13,13 +13,15 @@ How to choose a style, render citations from library records, and deliver them f
 | Psychology, education, social sciences | `apa` | `en-US` |
 | Engineering, computer science | `ieee` | `en-US` |
 | Humanities | `modern-language-association`, `chicago-notes-bibliography`, `chicago-author-date` | `en-US` |
+| Brazilian theses (ABNT) | `associacao-brasileira-de-normas-tecnicas` | `pt-BR` |
+| Russian theses (GOST R 7.0.5) | `gost-r-7-0-5-2008-numeric` | `ru-RU` |
 | A specific journal | its Zotero Style Repository id, such as `nature`, `vancouver`, `elsevier-harvard` | the journal's language |
 | A custom style | the file name, without `.csl`, of a file in the library's `Styles/` | as the style requires |
 
-- Built-in styles, available offline: `apa`, `ieee`, `chicago-author-date`, `chicago-notes-bibliography`, `modern-language-association`, `gb-t-7714-2025-numeric`, `gb-t-7714-2025-author-date`, `gb-t-7714-2025-note`, `gb-t-7714-2015-numeric`, `gb-t-7714-2015-author-date`, `gb-t-7714-2015-note`, `oni-minimal`.
+- Built-in styles, available offline: `apa`, `ieee`, `chicago-author-date`, `chicago-notes-bibliography`, `modern-language-association`, `gb-t-7714-2025-numeric`, `gb-t-7714-2025-author-date`, `gb-t-7714-2025-note`, `gb-t-7714-2015-numeric`, `gb-t-7714-2015-author-date`, `gb-t-7714-2015-note`, `associacao-brasileira-de-normas-tecnicas`, `gost-r-7-0-5-2008-numeric`, `oni-minimal`.
 - The Zotero ids `china-national-standard-gb-t-7714-2025-numeric` (and the other five GB/T variants) map to the built-in styles. Other Zotero ids are downloaded on first use and cached, so the first use needs a network connection.
 - `--lang` sets the locale terms. Under GB/T 7714 it decides conventions such as "等" for Chinese and "et al." for English authors; use `zh-CN` for mixed Chinese and English reference lists.
-- Desktop's default style is `gb-t-7714-2025-numeric` when its interface is Chinese and `apa` otherwise. When the user names no style, ask only if the target (journal, school, course) is unknown.
+- Desktop starts with the style usual in its interface language: `gb-t-7714-2025-numeric` in Simplified Chinese, the ABNT style in Portuguese, the GOST style in Russian, `apa` in the others. When the user names no style, ask only if the target (journal, school, course) is unknown.
 
 ## 2. Render
 

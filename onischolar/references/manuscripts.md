@@ -117,8 +117,10 @@ Output is PDF only, identical to Desktop's preview. Data: `manuscriptId`, `forma
 
 | id | For | Frontmatter keys it uses |
 | --- | --- | --- |
-| `article` | General research article, Chinese or English | `author`, `date`, `abstract`, `keywords`, `toc` |
+| `article` | General research article, in any of the app's languages | `author`, `date`, `abstract`, `keywords`, `toc` |
 | `apa-7-student-2026` | APA 7 student paper | `author`, `affiliation`, `course`, `instructor`, `date`, `abstract`, `keywords` |
+| `ieee-trans` | IEEE Transactions, two columns | `author`, `abstract`, `keywords` |
+| `neurips-review` | NeurIPS paper: anonymous review, preprint or final | `author`, `abstract`, `keywords`, `mode` (`preprint` or `final`) |
 | `mla-9-paper-2026` | MLA 9 paper | `author`, `last_name`, `instructor`, `course`, `date` |
 | `thesis-zh-gb` | Chinese degree thesis in GB style: cover, Chinese and English abstracts, table of contents | `title_en`, `author`, `student_id`, `university`, `school`, `major`, `degree`, `supervisor`, `date`, `abstract`, `keywords`, `abstract_en`, `keywords_en`, `toc` |
 

@@ -65,7 +65,7 @@ No connection needed. `oni help --json` returns `data.text`, `data.topic` and `d
 
 ### `oni search <query>`
 
-Full-text search over each paper's metadata (title, authors, journal, abstract, publisher, DOI, URL, ISSN, ISBN, year), tags, and the body of its Markdown file (notes and highlights). PDF text is not searched.
+Full-text search over each paper's metadata (title, authors, journal, abstract, publisher, DOI, URL, ISSN, ISBN, year), tags, the body of its Markdown file (notes and highlights), and PDF text; those hits come last, with `snippet: null`.
 
 | Option | Range | Default |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ Data: `query`, `scope` (`"library"`), `count`, `items[]` with `id`, `csl` (`type
 
 | Option | Range | Default |
 | --- | --- | --- |
-| `--query TEXT` | same index as `search` | all papers |
+| `--query TEXT` | metadata, tags, notes and highlights | all papers |
 | `--limit N` | 1–500 | 50 |
 | `--offset N` | 0–1000000 | 0 |
 
@@ -85,22 +85,23 @@ Without `--query`, newest first; with `--query`, best match first. Data: `items[
 
 ### `oni papers get <id>`
 
-Data: `item` with every `papers list` field plus `path` (the paper's Markdown file), `pdfPath` and `annotationCount`. `csl` is complete CSL-JSON (`DOI`, `ISBN`, `URL`, `volume`, `issue`, `page`, `abstract` ... where known).
+Data: `item` with every `papers list` field plus `path` (the paper's Markdown file), `pdfPath`, `annotationCount` and `files[]` (library-relative `path`, `name`, byte `size`). The main text comes first when present. `csl` is complete CSL-JSON (`DOI`, `ISBN`, `URL`, `volume`, `issue`, `page`, `abstract` ... where known).
 
 ### `oni papers abstract <id>`
 
 Data: `itemId`, `abstract` (`null` when the record has none).
 
-### `oni papers text <id>`
+### `oni papers text <id> [--file PATH]`
 
-Desktop reads the paper's PDF and returns its text.
+Desktop reads the main text by default. Use `--file` with an exact PDF path from `papers get` to select another file.
 
 | Option | Range | Default |
 | --- | --- | --- |
 | `--max-pages N` | 1–200 | 80 |
 | `--max-chars N` | 1000–2000000 | 200000 |
+| `--cursor CURSOR` | `nextCursor` of the previous result | |
 
-Data: `itemId`, `text`, `totalPages`, `extractedPages`, `truncated`, `truncatedReason` (`MAX_PAGES`, `MAX_CHARS` or `null`).
+Data: `itemId`, `text`, `totalPages`, `extractedPages`, `truncated`, `truncatedReason` (`MAX_PAGES`, `MAX_CHARS` or `null`), and `nextCursor` while more is left: pass it as `--cursor` to go on from there.
 
 - `text` separates pages with `--- Page N ---`. N is the PDF page number, starting at 1; it can differ from the printed page number. These markers are the only valid page boundaries.
 - With `truncatedReason: "MAX_CHARS"`, the last page counted in `extractedPages` can end mid-page. A page with only its marker and no text means the PDF has no text layer there (a scan).
@@ -109,7 +110,7 @@ Data: `itemId`, `text`, `totalPages`, `extractedPages`, `truncated`, `truncatedR
 
 ### `oni papers annotations <id>`
 
-`--limit` 1–50 (default 20), `--offset` (default 0). Data: `itemId`, `annotations[]` (`id`, `type`, `page`, `color`, `text` = the selected PDF text, `comment`, `createdAt`, `updatedAt`), `count`, `total`, `limit`, `offset`. Page through while `offset + count < total`.
+`--limit` 1–50 (default 20), `--offset` (default 0). Data: `itemId`, `annotations[]` (`id`, `type`, optional `file` for a supplementary PDF, `page`, `color`, `text` = the selected PDF text, `comment`, `createdAt`, `updatedAt`), `count`, `total`, `limit`, `offset`. Page through while `offset + count < total`.
 
 ### `oni papers related <id>`
 
@@ -171,15 +172,16 @@ A `created` DOI starts with the DOI as its title while Desktop fills in the reco
 | Format | Extensions | Max size |
 | --- | --- | --- |
 | PDF | `.pdf` | 100 MiB |
-| BibTeX | `.bib` | 25 MiB JSON request |
-| RIS | `.ris` | 25 MiB JSON request |
-| Refer / EndNote | `.refer`, `.enw` | 25 MiB JSON request |
-| Zotero RDF | `.rdf`, `.xml` | 25 MiB JSON request |
+| BibTeX | `.bib` | |
+| RIS | `.ris` | |
+| Refer / EndNote | `.refer`, `.enw`, `.txt` | |
+| Zotero RDF | `.rdf`, `.xml` | |
+| CSL-JSON | `.json` | |
 
-`--source-url` records where the file came from. For reference files, the limit includes JSON escaping and the source URL. `oni` checks the size before sending and returns `CLI_ERROR` if the request is too large.
+`--source-url` records where the file came from.
 
 - **PDF.** Data: `item` (`id`, `csl`), `duplicate`, and when `duplicate` is `true`, `duplicateKey` (for example `doi:10.1038/nature14539`) and `pdfSkipped` (`true` when the existing paper already had a PDF, so this file was not attached). Desktop reads the metadata from the PDF ([account-and-limits.md](account-and-limits.md#what-the-account-adds)); when it cannot, the PDF is still saved with the file name as title. Check the result with `oni papers get`. Error: `PDF_IMPORT_FAILED` (413 when too large).
-- **Reference files.** Data: `created`, `skipped`, `items[]`, `results[]` (`index`, `status: created|duplicate|failed`, `itemId`, `duplicateKey`, `error`). Errors: `REFERENCE_PARSE_FAILED` (no usable records), `REFERENCE_IMPORT_FAILED`.
+- **Reference files.** The PDFs and other files the records link to come along, found from the file's own folder (Zotero, Mendeley, JabRef and EndNote exports). Data: `created`, `skipped`, `items[]`, `results[]` (`index`, `status: created|duplicate|failed`, `itemId`, `duplicateKey`, `error`), and `unreadAttachments` when some linked files could not be read. Errors: `REFERENCE_PARSE_FAILED` (no usable records), `REFERENCE_IMPORT_FAILED`.
 
 ### `oni tags add <id> <tag>...`, `oni tags set <id> [tag]...`
 
@@ -189,17 +191,17 @@ Both trim and de-duplicate. `add` keeps existing tags and needs at least one tag
 
 Looks for an open-access PDF and attaches it. A paper whose linked PDF file is gone from disk gets a new search. Data: `item` (with `pdfPath`), `sourceUrl`, `method`. Errors: `ALREADY_HAS_PDF` (the linked PDF is on disk), `IN_TRASH`, `NOT_FOUND` (no open-access copy found, or unknown id).
 
-### `oni pdf markdown <id> [--out PATH]`
+### `oni pdf markdown <id> [--file PATH] [--out PATH]`
 
-Extracts PDF text locally, grouped by page. The result includes `item` and `cached: false`. Without `--out`, read `markdown` from the result. With `--out`, Desktop writes the file and returns `path`.
+The PDF's text as Markdown, a `## Page N` heading before each page; the OCR text when the app has read the file. The result includes `item` and `cached: false`. Without `--out`, read `markdown` from the result. With `--out`, Desktop writes the file and returns `path`.
 
 ### `oni papers duplicates`, `oni papers merge <keep-id> <other-id>...`
 
-`duplicates` returns `data.groups[]`, each with a `reason` (DOI, ISBN, arXiv id or title fingerprint) and `items[]` (`id`, `title`). `merge` moves the notes, highlights, tags and PDF of the other papers onto the first, and sends the others to the trash. Data: `master`, `trashed`, `warnings`.
+`duplicates` returns `data.groups[]`, each with a `reason` (DOI, ISBN, arXiv id or title fingerprint) and `items[]` (`id`, `title`). `merge` keeps the notes, highlights, tags and all distinct files on the first paper and sends the other papers to the trash. It keeps the first available main PDF and saves the other files as attachments. The result contains `master` and `trashed`.
 
-### `oni export --out PATH [--format NAME] [--include-notes] [id...]`
+### `oni export --out PATH [--format NAME] [--include-notes] [--include-files] [id...]`
 
-Writes the whole library, or the listed papers, to a file. `--format`: `bibtex` (default), `ris`, `csl-json`, `zotero-rdf`, `csv`. Data: `format`, `items`, `path`, `itemsExported`, `filesExported`, `notesExported`, `fileErrors`. Errors: `MISSING_OUT`, `UNKNOWN_FORMAT`.
+Writes the whole library, or the listed papers, to a file. `--include-files` copies their PDFs and other files into a folder beside it, and the export links to them. `--format`: `bibtex` (default), `ris`, `csl-json`, `zotero-rdf`, `csv`. Data: `format`, `items`, `path`, `itemsExported`, `filesExported`, `notesExported`, `fileErrors`. Errors: `MISSING_OUT`, `UNKNOWN_FORMAT`.
 
 ### `oni templates list`, `oni templates install <template-id>`
 
@@ -211,8 +213,8 @@ Writes the whole library, or the listed papers, to a file. `--format`: `bibtex` 
 
 | Option | Meaning | Default |
 | --- | --- | --- |
-| `--style STYLE` | CSL style id, or a style URL | `apa` |
-| `--lang LOCALE` | CSL locale, for example `en-US`, `zh-CN` | `en-US` |
+| `--style STYLE` | CSL style id, or a style URL | the app's citation style |
+| `--lang LOCALE` | CSL locale, for example `en-US`, `zh-CN` | the app's citation language |
 | `--format text\|html` | Output format | `text` |
 
 Data for `citation`: `citation`, `styleClass` (`in-text`, `note` or `unknown`), `styleTitle`. Data for `bibliography`: `bibliography` (one entry per line in `text`), `styleClass`, `styleTitle`.
@@ -248,7 +250,7 @@ Fields, problem kinds and the typeset result: [manuscripts.md](manuscripts.md).
 | `ONI_TOKEN_MISSING` | – | No `agent.json`. Ask the user to restart Desktop. |
 | `UNAUTHORIZED` | 401 | Token rejected. Ask the user to restart Desktop; clear stale `ONI_URL`/`ONI_TOKEN`. |
 | `ONI_TIMEOUT` | – | No answer in time. Before retrying a write, check with a read whether it took effect. |
-| `ONI_ABORTED` | – | Cancelled before Desktop answered. |
+| `ONI_ABORTED` | – | Canceled before Desktop answered. |
 | `ONI_RESPONSE_TOO_LARGE` | – | Lower `--limit`, `--max-pages` or `--max-chars`. |
 | `CLI_ERROR` | – | Wrong usage, a local file problem, or a CLI/Desktop version mismatch. `message` shows the fix or the correct usage. |
 | `BAD_REQUEST` | 400 | A parameter is out of range or the wrong type. Compare with the ranges listed for the command (or `oni tools`). |
@@ -283,7 +285,7 @@ Fields, problem kinds and the typeset result: [manuscripts.md](manuscripts.md).
 | `IDENTIFIER_IMPORT_FAILED` | 400, 500 | The `add` request failed as a whole. Retry once with a smaller batch. |
 | `PDF_IMPORT_FAILED` | 400, 413, 500 | For HTTP 413, use a PDF up to 100 MiB. Otherwise check that the PDF is readable. |
 | `REFERENCE_PARSE_FAILED` | 422 | No records with a title or DOI. Check that the extension matches the content and the file is UTF-8. |
-| `REFERENCE_IMPORT_FAILED` | 400, 413, 500 | For HTTP 413, split the file to fit the 25 MiB JSON request limit. Otherwise check format and encoding. |
+| `REFERENCE_IMPORT_FAILED` | 400, 500 | Check that OniScholar can open the file, then its format and encoding. |
 | `NO_ITEMS` | 404 | None of the ids exist. |
 | `CSL_RENDER_FAILED` | 500 | Use a built-in style id, or retry when online. |
 
